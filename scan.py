@@ -50,7 +50,8 @@ def barslast(cond):
     for i,v in enumerate(c):
         if v: last=i
         out.append(99999 if last<0 else i-last)
-    return pd.Series(out,index=pd.Series(cond).index)def get_list():
+    return pd.Series(out,index=pd.Series(cond).index)
+ def get_list():
     url="https://push2.eastmoney.com/api/qt/clist/get"
     hd={"User-Agent":"Mozilla/5.0","Referer":"https://quote.eastmoney.com/"}
     out=[]; pn=1; fetched=0
