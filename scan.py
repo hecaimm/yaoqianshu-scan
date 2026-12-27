@@ -286,7 +286,7 @@ def main():
       "count":len(res),"candidates":res
     }
     fn=os.path.join(ROOT,"data","candidates.json")
-    json.dump(out,open(fn,"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+    json.dump(out,open(fn,"w",encoding="utf-8"),ensure_ascii=False,indent=1,default=str)
     print("saved",fn,len(res))
 
 if __name__=="__main__":
