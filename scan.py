@@ -84,12 +84,12 @@ def get_list():
                 out.append({"code":code,"name":name,"secid":sec,"float_shares":fs})
             if len(j)<80: break
     return out
-def get_kline(sec,days=320):
+def get_kline(sec,days=220):
     url=f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sec},day,,,{days},qfq"
     hd={"User-Agent":"Mozilla/5.0","Referer":"https://gu.qq.com/"}
     for _ in range(3):
         try:
-            j=requests.get(url,headers=hd,timeout=15).json()
+            j=requests.get(url,headers=hd,timeout=10).json()
             d=(j.get("data") or {}).get(sec) or {}
             arr=d.get("qfqday") or d.get("day") or []
             if arr:
@@ -271,7 +271,7 @@ def main():
     p=load_p(); print("params",p)
     stocks=get_list(); print("stocks",len(stocks))
     res=[]
-    with cf.ThreadPoolExecutor(max_workers=8) as ex:
+    with cf.ThreadPoolExecutor(max_workers=16) as ex:
         futs=[ex.submit(process_one,s,p) for s in stocks]
         for i,f in enumerate(cf.as_completed(futs),1):
             try:
