@@ -107,7 +107,8 @@ def get_kline(sec,days=320):
         except Exception:
             time.sleep(0.5)
     return None
-  def process_one(s,p):
+def process_one(s,p):
+def process_one(s,p):
     df=get_kline(s["secid"])
     if df is None: return None
     C,O,H,L,V=df.close,df.open,df.high,df.low,df.vol
