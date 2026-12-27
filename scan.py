@@ -57,13 +57,13 @@ def get_list():
     hd={"User-Agent":"Mozilla/5.0","Referer":"https://quote.eastmoney.com/"}
     out=[]; pn=1; fetched=0
     while pn<=80:
-          par={
+        par={
           "pn":pn,"pz":80,"po":0,"np":1,"ut":"bd1d9ddb04089700cf9c27f6f7426281","fltt":2,"invt":2,"fid":"f12",
           "fs":"m:0+t:6,m:1+t:2",
           "fields":"f12,f14,f84,f85"
         }
         j=None
-        for _ in range(4):        
+        for _ in range(4):
             try:
                 j=requests.get(url,params=par,headers=hd,timeout=20).json()
                 break
@@ -89,7 +89,6 @@ def get_list():
         if (total and fetched>=total): break
         pn+=1
     return out
-
 def get_kline(sec,days=320):
     url=f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sec},day,,,{days},qfq"
     hd={"User-Agent":"Mozilla/5.0","Referer":"https://gu.qq.com/"}
