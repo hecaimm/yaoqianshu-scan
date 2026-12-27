@@ -165,7 +165,8 @@ def process_one(s,p):
     maUp=ma20>=ma20.shift(1)
     ljc=JC&LZ&vf
     base=(ms|ljc)&(C>ma20)&maUp
-    if not bool(base.iloc[-1]): return None    rsi_dn=sma((C-prevC).clip(lower=0),14,1)
+    if not bool(base.iloc[-1]): return None
+    rsi_dn=sma((C-prevC).clip(lower=0),14,1)
     rsi_up=sma((C-prevC).abs(),14,1)
     rsi14=rsi_dn/(rsi_up+1e-9)*100
     dif=ema(C,12)-ema(C,26)
