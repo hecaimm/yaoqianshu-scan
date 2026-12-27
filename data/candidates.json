@@ -1,6 +1,54 @@
 {
- "date": "2026-12-27",
- "generatedAt": "2026-12-27T10:40:28.799299",
- "count": 0,
- "candidates": []
+ "date": "2026-12-25",
+ "generatedAt": "2026-12-27T10:47:47.056929",
+ "count": 1,
+ "candidates": [
+  {
+   "code": "000582",
+   "name": "北部湾港",
+   "price": 8.42,
+   "date": "2026-12-25",
+   "atr14": 0.2086,
+   "a1": 7.53,
+   "a2": 8.02,
+   "a3": 13.222,
+   "ema13": 8.1027,
+   "ema55": 8.4278,
+   "support": 7.47,
+   "ma20line": 7.9655,
+   "a6": 8.0863,
+   "a7": 7.8777,
+   "purple": 4.5,
+   "totalScore": 8,
+   "topDiv": "否",
+   "bottomDiv": "否",
+   "lowZone": true,
+   "highZone": false,
+   "lowDuoAuto": "是",
+   "highDuoAuto": "否",
+   "volState": "灰≤3日",
+   "volPattern": "天量",
+   "wadnDown3": "否",
+   "trendPos": "短中线30—60",
+   "shortCross": "否",
+   "jc": "否",
+   "jcDate": "2026-07-27",
+   "jcAge": "101",
+   "ma20Dir": "向上",
+   "purple1": false,
+   "junGreen": false,
+   "maDownAuto": false,
+   "sixOk": true,
+   "sixRecent": true,
+   "trendRecent": true,
+   "proxyChipOk": true,
+   "basePass": true,
+   "lowJcSig": false,
+   "autoNotes": [
+    "原版基底",
+    "紫线4.5",
+    "总分8"
+   ]
+  }
+ ]
 }
