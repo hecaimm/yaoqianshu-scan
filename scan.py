@@ -58,7 +58,7 @@ def get_list():
     out=[]; pn=1; fetched=0
     while pn<=80:
         par={
-          "pn":pn,"pz":80,"po":0,"np":1,"ut":"bd1d9ddb04089700cf9c27f6f7426281","fltt":2,"invt":2,"fid":"f12",
+                    "pn":pn,"pz":100,"po":1,"np":1,"ut":"bd1d9ddb04089700cf9c27f6f7426281","fltt":2,"invt":2,"fid":"f3",
           "fs":"m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23",
           "fields":"f12,f14,f84,f85"
         }
