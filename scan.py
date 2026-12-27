@@ -62,8 +62,15 @@ def get_list():
           "fs":"m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23",
           "fields":"f12,f14,f84,f85"
         }
-        r=requests.get(url,params=par,headers=hd,timeout=20)
-        j=r.json()
+        j=None
+        for _ in range(4):
+            try:
+                j=requests.get(url,params=par,headers=hd,timeout=20).json()
+                break
+            except Exception:
+                time.sleep(2)
+        if j is None: break
+        time.sleep(0.3)
         data=(j.get("data") or {})
         diff=data.get("diff") or []
         total=int(data.get("total") or 0)
