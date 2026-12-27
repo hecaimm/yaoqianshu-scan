@@ -56,9 +56,9 @@ def get_list():
     url="https://push2.eastmoney.com/api/qt/clist/get"
     hd={"User-Agent":"Mozilla/5.0","Referer":"https://quote.eastmoney.com/"}
     out=[]; pn=1; fetched=0
-    while pn<=5:
+    while pn<=80:
         par={
-          "pn":pn,"pz":2000,"po":1,"np":1,"fltt":2,"invt":2,"fid":"f3",
+          "pn":pn,"pz":100,"po":1,"np":1,"fltt":2,"invt":2,"fid":"f3",
           "fs":"m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23",
           "fields":"f12,f14,f84,f85"
         }
@@ -79,7 +79,7 @@ def get_list():
             if fs<=0: continue
             sec=("sh" if code.startswith(("6","9")) else "sz")+code
             out.append({"code":code,"name":name,"secid":sec,"float_shares":fs})
-        if len(diff)<2000 or (total and fetched>=total): break
+        if len(diff)<100 or (total and fetched>=total): break
         pn+=1
     return out
 
@@ -252,7 +252,7 @@ def process_one(s,p):
       "topDiv":"是" if bool(top.iloc[-1]) else "否",
       "bottomDiv":"是" if bool(bot.iloc[-1]) else "否",
       "lowZone":bool(LZ.iloc[-1]),"highZone":bool(HZ.iloc[-1]),
-      "lowDuoAuto":"是" if bool(LZ.iloc[-1]) else "否",
+      "lowDuoAuto":"是" if bool(ms.iloc[-1]) else "否",
       "highDuoAuto":"是" if bool(HZ.iloc[-1]) else "否",
       "volState":vstate,"volPattern":vp,"wadnDown3":"是" if w3 else "否",
       "trendPos":tp,"shortCross":"是" if bool(tbuy.iloc[-1]) else "否",
