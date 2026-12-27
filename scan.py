@@ -51,7 +51,8 @@ def barslast(cond):
         if v: last=i
         out.append(99999 if last<0 else i-last)
     return pd.Series(out,index=pd.Series(cond).index)
- def get_list():
+
+def get_list():
     url="https://push2.eastmoney.com/api/qt/clist/get"
     hd={"User-Agent":"Mozilla/5.0","Referer":"https://quote.eastmoney.com/"}
     out=[]; pn=1; fetched=0
@@ -233,8 +234,7 @@ def get_kline(sec,days=320):
     if bool(tian.iloc[-1]): vp="天量"
     elif bool(vf.iloc[-1]): vp="放量"
     elif bool(dil.iloc[-1]): vp="缩量"
-    else: vp="常态"
-    w3=bool(wadn.iloc[-1]<wadn.iloc[-2]<wadn.iloc[-3]<wadn.iloc[-4]) if len(wadn)>=4 else False
+    else: vp="常态"    w3=bool(wadn.iloc[-1]<wadn.iloc[-2]<wadn.iloc[-3]<wadn.iloc[-4]) if len(wadn)>=4 else False
     a1=float(llv(C,20).iloc[-1]); a2=float(llv(C,10).iloc[-1])
     a3=float(PRES.iloc[-1]); e13=float(ma13.iloc[-1]); e55=float(ma55.iloc[-1])
     a6=float(C.iloc[-1]-1.6*atr14.iloc[-1])
