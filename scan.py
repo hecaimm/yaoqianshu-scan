@@ -53,41 +53,36 @@ def barslast(cond):
     return pd.Series(out,index=pd.Series(cond).index)
 
 def get_list():
-    url="https://push2.eastmoney.com/api/qt/clist/get"
-    hd={"User-Agent":"Mozilla/5.0","Referer":"https://quote.eastmoney.com/"}
-    out=[]; pn=1; fetched=0
-    while pn<=80:
-        par={
-                    "pn":pn,"pz":100,"po":1,"np":1,"ut":"bd1d9ddb04089700cf9c27f6f7426281","fltt":2,"invt":2,"fid":"f3",
-          "fs":"m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23",
-          "fields":"f12,f14,f84,f85"
-        }
-        j=None
-        for _ in range(4):
-            try:
-                j=requests.get(url,params=par,headers=hd,timeout=20).json()
-                break
-            except Exception:
-                time.sleep(2)
-        if j is None: break
-        time.sleep(0.3)
-        data=(j.get("data") or {})
-        diff=data.get("diff") or []
-        total=int(data.get("total") or 0)
-        if not diff: break
-        fetched+=len(diff)
-        for x in diff:
-            code=str(x.get("f12") or "")
-            name=str(x.get("f14") or "")
-            if not code or "ST" in name or "退" in name: continue
-            if not code.startswith(("600","601","603","605","000","001","002","003")): continue
-            try: fs=float(x.get("f85") or 0)
-            except: fs=0
-            if fs<=0: continue
-            sec=("sh" if code.startswith(("6","9")) else "sz")+code
-            out.append({"code":code,"name":name,"secid":sec,"float_shares":fs})
-        if (total and fetched>=total): break
-        pn+=1
+    hd={"User-Agent":"Mozilla/5.0","Referer":"https://finance.sina.com.cn/"}
+    out=[]
+    seen=set()
+    for node in ("sh_a","sz_a"):
+        for pn in range(1,60):
+            url="https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData"
+            par={"page":pn,"num":80,"sort":"symbol","asc":1,"node":node,"symbol":"","_s_r_a":"page"}
+            j=None
+            for _ in range(4):
+                try:
+                    r=requests.get(url,params=par,headers=hd,timeout=20)
+                    j=r.json()
+                    break
+                except Exception:
+                    time.sleep(2)
+            if not j: break
+            time.sleep(0.3)
+            for x in j:
+                code=str(x.get("symbol") or "")
+                name=str(x.get("name") or "")
+                if not code or "ST" in name or "退" in name: continue
+                if code.startswith(("sh","sz")): code=code[2:]
+                if not code.startswith(("600","601","603","605","000","001","002","003")): continue
+                if code in seen: continue
+                seen.add(code)
+                tr=float(x.get("trade") or 0); fs=float(x.get("nmc") or 0)*10000.0/tr if tr>0 else 0
+                if fs<=0: continue
+                sec=("sh" if code.startswith(("6","9")) else "sz")+code
+                out.append({"code":code,"name":name,"secid":sec,"float_shares":fs})
+            if len(j)<80: break
     return out
 def get_kline(sec,days=320):
     url=f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sec},day,,,{days},qfq"
