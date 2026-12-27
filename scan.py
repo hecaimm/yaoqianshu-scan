@@ -84,7 +84,7 @@ def get_list():
                 out.append({"code":code,"name":name,"secid":sec,"float_shares":fs})
             if len(j)<80: break
     return out
-def get_kline(sec,days=220):
+def get_kline(sec,days=320):
     url=f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sec},day,,,{days},qfq"
     hd={"User-Agent":"Mozilla/5.0","Referer":"https://gu.qq.com/"}
     for _ in range(3):
