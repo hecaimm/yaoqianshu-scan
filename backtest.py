@@ -204,24 +204,24 @@ d["VOL_MULT"] = np.where(
 d["VOL_FILTER"] = v > d["VOL_MA20"] * d["VOL_MULT"]
 
 # ---- Q / 低位区 / 高位区 ----
-d["Q"] = d["PRESSURE"] - d["SUPPORT"]
-d["LOW_ZONE"] = c <= d["SUPPORT"] + d["Q"] * 0.2
-d["HIGH_ZONE"] = c >= d["PRESSURE"] - d["Q"] * 0.2
+    d["Q"] = d["PRESSURE"] - d["SUPPORT"]
+    d["LOW_ZONE"] = c <= d["SUPPORT"] + d["Q"] * 0.2
+    d["HIGH_ZONE"] = c >= d["PRESSURE"] - d["Q"] * 0.2
 
 # ---- 多信号 ----
-d["MULTI_SIG"] = d["LOW_ZONE"] & (~d["HIGH_ZONE"]) & d["MULTI_TRIG"] & d["VOL_FILTER"]
+    d["MULTI_SIG"] = d["LOW_ZONE"] & (~d["HIGH_ZONE"]) & d["MULTI_TRIG"] & d["VOL_FILTER"]
 
 # ---- MA20 / 价格条件 / 均线向上 ----
-d["MA20"] = c.rolling(20).mean()
-d["MA20_UP"] = d["MA20"] >= d["MA20"].shift(1)
-d["PRICE_COND"] = c > d["MA20"]
+    d["MA20"] = c.rolling(20).mean()
+    d["MA20_UP"] = d["MA20"] >= d["MA20"].shift(1)
+    d["PRICE_COND"] = c > d["MA20"]
 
 # ---- 低位金叉选股 ----
-d["LOW_JC"] = d["JC"] & d["LOW_ZONE"] & d["VOL_FILTER"]
+    d["LOW_JC"] = d["JC"] & d["LOW_ZONE"] & d["VOL_FILTER"]
 
 # ---- 最终选股 ----
-d["HIT"] = (d["MULTI_SIG"] | d["LOW_JC"]) & d["PRICE_COND"] & d["MA20_UP"]
-return d
+    d["HIT"] = (d["MULTI_SIG"] | d["LOW_JC"]) & d["PRICE_COND"] & d["MA20_UP"]
+    return d
 def evaluate(df_ind, hold, fee, stamp, slip, start, end, code, name):
     trades = []
     dates = df_ind["date"].tolist()
