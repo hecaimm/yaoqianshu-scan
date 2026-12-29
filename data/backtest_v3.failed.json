@@ -1,0 +1,119 @@
+{
+  "generated_at": "2026-12-29T18:34:46",
+  "count": 22,
+  "reasons": {
+    "ST/退市": 22
+  },
+  "items": [
+    {
+      "reason": "ST/退市",
+      "code": "600053",
+      "name": "*ST九鼎"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600079",
+      "name": "ST人福"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600080",
+      "name": "ST金花"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600082",
+      "name": "ST海泰"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600084",
+      "name": "*ST尼雅"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600107",
+      "name": "*ST尔雅"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600119",
+      "name": "*ST长投"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600136",
+      "name": "ST明诚"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600169",
+      "name": "ST太重"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600180",
+      "name": "*ST瑞茂"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600187",
+      "name": "*ST国中"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600238",
+      "name": "ST椰岛"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600239",
+      "name": "ST云城"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600243",
+      "name": "*ST海华"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600265",
+      "name": "*ST景谷"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600289",
+      "name": "ST信通"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600302",
+      "name": "ST标准"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600337",
+      "name": "ST美克"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600340",
+      "name": "*ST华幸"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600363",
+      "name": "ST联光"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600365",
+      "name": "ST通葡"
+    },
+    {
+      "reason": "ST/退市",
+      "code": "600370",
+      "name": "*ST三房"
+    }
+  ]
+}
