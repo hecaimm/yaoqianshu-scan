@@ -50,7 +50,7 @@ FAIL_PATH = "data/backtest_v3.failed.json"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36",
            "Referer": "https://finance.sina.com.cn/"}
 EXPECT_MIN_STOCKS = 2500
-MIN_BARS = 200
+MIN_BARS = 150              # 与 scan.py 一致：K线不足 150 根的票直接丢弃
 HOLDS = (3, 5, 10)
 FORBIDDEN_OUT = ("candidates.json", "backtest.json", "backtest_v2.json", "scan.py", "scan.yml")
 
@@ -136,12 +136,12 @@ def _get_json(url, tries=MAX_RETRY):
 
 
 # ---------------------------------------------------------------- 缓存
-def _cache_path(symbol):
-    return os.path.join(CACHE_DIR, f"{symbol}.csv.gz")
+def _cache_path(symbol, adjust="qfq"):
+    return os.path.join(CACHE_DIR, adjust, f"{symbol}.csv.gz")
 
 
-def _cache_load(symbol, start):
-    p = _cache_path(symbol)
+def _cache_load(symbol, start, adjust="qfq"):
+    p = _cache_path(symbol, adjust)
     if not os.path.exists(p):
         return None
     try:
@@ -158,10 +158,10 @@ def _cache_load(symbol, start):
     return df
 
 
-def _cache_save(symbol, df):
-    os.makedirs(CACHE_DIR, exist_ok=True)
+def _cache_save(symbol, df, adjust="qfq"):
+    os.makedirs(os.path.join(CACHE_DIR, adjust), exist_ok=True)
     try:
-        with gzip.open(_cache_path(symbol), "wt", encoding="utf-8") as f:
+        with gzip.open(_cache_path(symbol, adjust), "wt", encoding="utf-8") as f:
             df.to_csv(f, index=False)
     except Exception:
         pass
@@ -320,7 +320,7 @@ def _trim(df, start, warmup_days=520):
 def fetch_kline_best(symbol, start, end, offline=False, refresh=False, adjust="none"):
     """缓存优先 -> 主源（none=新浪全历史 / qfq=腾讯前复权分段）-> 兜底。返回 (df, 根数, 来源)。"""
     if not refresh:
-        df = _cache_load(symbol, start)
+        df = _cache_load(symbol, start, adjust)
         if df is not None:
             return _trim(df, start), len(df), "cache"
     if offline:
@@ -348,7 +348,7 @@ def fetch_kline_best(symbol, start, end, offline=False, refresh=False, adjust="n
     if df is None:
         return None, 0, "none"
     if n >= MIN_BARS:
-        _cache_save(symbol, df)
+        _cache_save(symbol, df, adjust)
     return _trim(df, start), n, src
 
 
@@ -593,7 +593,7 @@ def portfolio(trades, max_pos=5, capital=1.0):
     by_buy = {}
     for t in trades:
         by_buy.setdefault(t["buy_date"], []).append(t)
-    cash, open_pos, curve = capital, [], []
+    cash, open_pos, curve, taken = capital, [], [], 0
     for d in ev_dates:
         still = []
         for p in open_pos:
@@ -602,9 +602,11 @@ def portfolio(trades, max_pos=5, capital=1.0):
             else:
                 still.append(p)
         open_pos = still
-        for t in sorted(by_buy.get(d, []), key=lambda x: -x["ret"]):
+        # 选单必须只用“信号日可知”的信息：atr_pos(低位优先) + 代码，避免用未来收益挑单
+        for t in sorted(by_buy.get(d, []), key=lambda x: (x["atr_pos"], x["code"])):
             if cash >= slot and len(open_pos) < max_pos:
                 cash -= slot
+                taken += 1
                 open_pos.append((t["sell_date"], slot, t["ret"]))
         curve.append((d, cash + sum(p[1] for p in open_pos)))
     eq = np.array([c[1] for c in curve], dtype=float)
@@ -615,7 +617,7 @@ def portfolio(trades, max_pos=5, capital=1.0):
     years = max((d1 - d0).days / 365.25, 0.08)
     total = float(eq[-1] / capital - 1)
     return {
-        "max_pos": max_pos, "trades_taken": len(trades),
+        "max_pos": max_pos, "trades_taken": taken, "trades_available": len(trades),
         "total_return": round(total, 4),
         "annual_return": round((1 + total) ** (1 / years) - 1, 4),
         "max_drawdown": round(dd, 4),
@@ -689,7 +691,8 @@ def main():
     ap.add_argument("--min_interval", type=float, default=MIN_INTERVAL)
     ap.add_argument("--budget", type=float, default=45, help="最长运行分钟数，到点停止派发新任务")
     ap.add_argument("--adjust", choices=("none", "qfq"), default="none",
-                    help="none=新浪不复权(1请求/票,最快) qfq=腾讯前复权分段(2请求/票,更准)")
+                    help="none=新浪不复权(默认,1请求/票,全市场约4分半,稳定) "
+                         "qfq=腾讯前复权分段(与scan.py同口径,3请求/票,易被限流,20分钟起)")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--summary", action="store_true")
