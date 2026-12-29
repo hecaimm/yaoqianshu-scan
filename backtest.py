@@ -221,7 +221,6 @@ d["LOW_JC"] = d["JC"] & d["LOW_ZONE"] & d["VOL_FILTER"]
 
 # ---- 最终选股 ----
 d["HIT"] = (d["MULTI_SIG"] | d["LOW_JC"]) & d["PRICE_COND"] & d["MA20_UP"]
-
     return d
 def evaluate(df_ind, hold, fee, stamp, slip, start, end, code, name):
     trades = []
