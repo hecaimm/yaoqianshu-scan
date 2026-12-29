@@ -1,0 +1,98 @@
+name: backtest_v3
+
+# 与日常选股完全隔离：只写 data/backtest_v3.json 与 data/backtest_v3.failed.json
+# 不碰 scan.py / scan.yml / data/candidates.json / data/backtest.json / index.html
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "回测起点 YYYY-MM-DD"
+        required: false
+        default: "2022-01-01"
+      end_date:
+        description: "回测终点，留空=昨天"
+        required: false
+        default: ""
+      max_pos:
+        description: "组合最多同时持股数"
+        required: false
+        default: "5"
+      workers:
+        description: "并发线程数（默认12；被限流会自动降速，不用手动调）"
+        required: false
+        default: "12"
+      limit:
+        description: "只跑前 N 只（0=全量；建议先 300 试跑）"
+        required: false
+        default: "0"
+      adjust:
+        description: "none=新浪不复权(默认,1请求/票,约5分钟,稳) / qfq=腾讯前复权(3请求/票,易被限流,20分钟起)"
+        required: false
+        default: "none"
+      budget:
+        description: "最长运行分钟数，到点停止派发新任务并出结果"
+        required: false
+        default: "40"
+      offline:
+        description: "只用本地缓存跑，完全不联网"
+        type: boolean
+        default: false
+      refresh:
+        description: "忽略缓存强制重抓"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONUNBUFFERED: "1"      # 关键：不加这行，Actions 日志会卡在缓冲区，看起来像卡死
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: restore kline cache
+        uses: actions/cache@v4
+        with:
+          path: cache/kline
+          key: kline-${{ inputs.start_date }}-${{ inputs.adjust }}-${{ github.run_id }}
+          restore-keys: |
+            kline-${{ inputs.start_date }}-${{ inputs.adjust }}-
+            kline-${{ inputs.start_date }}-
+
+      - name: install deps
+        run: pip install --no-cache-dir requests pandas numpy
+
+      - name: run backtest v3
+        run: |
+          FLAGS=""
+          if [ "${{ inputs.offline }}" = "true" ]; then FLAGS="$FLAGS --offline"; fi
+          if [ "${{ inputs.refresh }}" = "true" ]; then FLAGS="$FLAGS --refresh"; fi
+          python -u backtest_v3.py \
+            --start "${{ inputs.start_date }}" \
+            --end "${{ inputs.end_date }}" \
+            --max_pos "${{ inputs.max_pos }}" \
+            --workers "${{ inputs.workers }}" \
+            --adjust "${{ inputs.adjust }}" \
+            --budget "${{ inputs.budget }}" \
+            --limit "${{ inputs.limit }}" $FLAGS
+
+      - name: print headline
+        if: always()
+        run: python -u backtest_v3.py --summary
+
+      - name: commit result
+        run: |
+          git config user.name "backtest-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/backtest_v3.json data/backtest_v3.failed.json
+          git commit -m "backtest_v3 $(date -u +%Y-%m-%dT%H:%M)" || echo "no change"
+          git push
