@@ -1,6 +1,6 @@
 {
  "date": "2026-12-29",
- "generatedAt": "2026-12-29T09:34:45.339776",
+ "generatedAt": "2026-12-29T16:20:42.422640",
  "count": 4,
  "candidates": [
   {
@@ -126,8 +126,8 @@
    "trendPos": "短线<30",
    "shortCross": "否",
    "jc": "否",
-   "jcDate": "2026-02-09",
-   "jcAge": "214",
+   "jcDate": "2026-02-06",
+   "jcAge": "215",
    "ma20Dir": "向上",
    "purple1": false,
    "junGreen": false,
