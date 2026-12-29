@@ -1,0 +1,38 @@
+name: backtest
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "回测起始日 YYYY-MM-DD"
+        default: "2022-01-01"
+      end_date:
+        description: "回测结束日（空=昨天）"
+        default: ""
+      hold:
+        description: "明细样本用持有天数"
+        default: "5"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run backtest
+        run: |
+          python backtest.py \
+            --start "${{ inputs.start_date }}" \
+            --end "${{ inputs.end_date }}" \
+            --hold ${{ inputs.hold }}
+      - name: Commit backtest.json ONLY
+        run: |
+          git config user.name  "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/backtest.json
+          git diff --cached --quiet && echo "no change" && exit 0
+          git commit -m "backtest $(date +%F)"
+          git push
