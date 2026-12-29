@@ -285,7 +285,7 @@ def stats(trades):
         "pl_ratio": round(pl, 3) if pl else None,
         "max_dd": round(dd, 4),
     }
-  def group_stats(trades):
+def group_stats(trades):
     groups = {
         "all": trades,
         "multi_sig": [t for t in trades if t["multi_sig"]],
